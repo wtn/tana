@@ -1,0 +1,21 @@
+# A systemd unit for `tana serve`. Tana reports READY=1, WATCHDOG=1 and
+# STOPPING=1 with the notify protocol. This unit was not run on Linux.
+
+[Unit]
+Description=Tana app server
+After=network.target
+
+[Service]
+Type=notify
+User=app
+WorkingDirectory=/srv/app
+RuntimeDirectory=tana
+ExecStart=/usr/local/bin/bundle exec tana serve config.ru --unix /run/tana/tana.sock --health-path /up
+WatchdogSec=30
+# SIGTERM starts the drain: GOAWAY, then the open requests end.
+KillSignal=SIGTERM
+TimeoutStopSec=60
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,61 @@
+# curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+# date: 2026-12-03
+# scenario: repeat
+# command: curl -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'accept: text/html' -H 'accept: application/json' http://127.0.0.1:47380/repeat
+# result: http_code 200
+# command: curl -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'x-forwarded-for: 192.0.2.1' -H 'x-forwarded-for: 198.51.100.2' http://127.0.0.1:47380/repeat
+# result: http_code 200
+# command: curl -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'content-type: application/json' -H 'content-type: text/plain' --data '{}' http://127.0.0.1:47380/repeat
+# result: http_code 200
+# command: curl -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'content-length: 2' -H 'content-length: 2' --data '{}' http://127.0.0.1:47380/repeat
+# result: http_code 200
+# command: curl -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'host: a.example' -H 'host: b.example' http://127.0.0.1:47380/repeat
+# result: http_code 200
+# command: curl -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'x_under: 1' http://127.0.0.1:47380/repeat
+# result: http_code 200
+# command: curl -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'x-space:   padded value  ' http://127.0.0.1:47380/repeat
+# result: http_code 200
+# connection 1
+000012040000000000 000300000064000400a00000000200000000
+000004080000000000 3e7f0001
+# request: two accept
+000036010500000001 8286418b089d5c0b8170dc69d65e07048562c2d651a77a8825b650c3cbbab87f5387497ca589d34d1f538b1d75d0620d263d4c7441ea
+000000040100000000
+# connection 2
+000012040000000000 000300000064000400a00000000200000000
+000004080000000000 3e7f0001
+# request: two x-forwarded-for
+000045010500000001 8286418b089d5c0b8170dc69d65e07048562c2d651a77a8825b650c3cbbab87f53032a2f2a408bf2b4a7b3c0ec90b22d29ec870be25c0b8970ff7e890bef2ed8570800b8bf
+000000040100000000
+# connection 3
+000012040000000000 000300000064000400a00000000200000000
+000004080000000000 3e7f0001
+# request: two content-type
+00003f010400000001 8386418b089d5c0b8170dc69d65e07048562c2d651a77a8825b650c3cbbab87f53032a2f2a5f8b1d75d0620d263d4c7441ea5f87497ca58ae819aa0f0d0132
+000002000100000001 7b7d
+000000040100000000
+# connection 4
+000012040000000000 000300000064000400a00000000200000000
+000004080000000000 3e7f0001
+# request: two content-length
+000047010400000001 8386418b089d5c0b8170dc69d65e07048562c2d651a77a8825b650c3cbbab87f53032a2f2a0f0d01320f0d01325f981d75d0620d263d4c795bc78f0b4a7b295adb282d443c8593
+000002000100000001 7b7d
+000000040100000000
+# connection 5
+000012040000000000 000300000064000400a00000000200000000
+000004080000000000 3e7f0001
+# request: two host
+000021010500000001 828641871ae5f23a6ba0bf048562c2d651a77a8825b650c3cbbab87f53032a2f2a
+000000040100000000
+# connection 6
+000012040000000000 000300000064000400a00000000200000000
+000004080000000000 3e7f0001
+# request: field name with underscore
+00002f010500000001 8286418b089d5c0b8170dc69d65e07048562c2d651a77a8825b650c3cbbab87f53032a2f2a4086f315b5485b3f0131
+000000040100000000
+# connection 7
+000012040000000000 000300000064000400a00000000200000000
+000004080000000000 3e7f0001
+# request: value with leading and trailing spaces
+000038010500000001 8286418b089d5c0b8170dc69d65e07048562c2d651a77a8825b650c3cbbab87f53032a2f2a4085f2b22b190b8bac72485914ee3a2d2a8a7f
+000000040100000000

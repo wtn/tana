@@ -1,0 +1,22 @@
+# curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+# date: 2026-12-03
+# scenario: table-size-0
+# command: curl -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge http://127.0.0.1:47380/ --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'accept: application/json' http://127.0.0.1:47380/api/rooms/1/messages?before=42 --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'content-type: application/json' --data '{"body":"hello"}' http://127.0.0.1:47380/api/rooms/1/messages --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'authorization: Bearer abc.def.ghi' -H 'cookie: session=s1; theme=dark' http://127.0.0.1:47380/api/me --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'accept: application/json' http://127.0.0.1:47380/api/rooms/1/messages?before=41
+# result: http_code 200 200 200 200 200
+# connection 1
+# sent SETTINGS header_table_size 0
+000012040000000000 000300000064000400a00000000200000000
+000004080000000000 3e7f0001
+# request: GET /
+00001f010500000001 8286418b089d5c0b8170dc69d65e07847a8825b650c3cbbab87f53032a2f2a
+000000040100000000
+# ack header_table_size 0
+# request: GET with accept and query
+000041010500000003 208286018b089d5c0b8170dc69d65e0704966075998b0e7a50c058a4a840e62a3fc8cb29ec2c0d0b0f2b8825b650c3cbbab87f0f048b1d75d0620d263d4c7441ea
+# request: POST JSON
+000044010400000005 8386018b089d5c0b8170dc69d65e07048f6075998b0e7a50c058a4a840e62a3f0f2b8825b650c3cbbab87f0f04032a2f2a0f108b1d75d0620d263d4c7441ea0f0d023136
+000010000100000005 7b22626f6479223a2268656c6c6f227d
+# request: GET with authorization and cookie
+00004a010500000007 8286018b089d5c0b8170dc69d65e0704856075998a4b0f2b8825b650c3cbbab87f0f04032a2f2a1f088dba51d85b141c645e42cabcd39b0f11904150831ea8101fb51339692c120ecebf
+# request: GET with accept and query again
+000040010500000009 8286018b089d5c0b8170dc69d65e0704966075998b0e7a50c058a4a840e62a3fc8cb29ec2c0d070f2b8825b650c3cbbab87f0f048b1d75d0620d263d4c7441ea

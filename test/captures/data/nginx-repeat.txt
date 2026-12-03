@@ -1,0 +1,84 @@
+# curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+# nginx version: nginx/1.31.10
+# date: 2026-12-03
+# scenario: repeat
+# proxy: nginx -p tmp/captures/nginx -c tmp/captures/nginx.conf
+# nginx config: upstream with keepalive 16; proxy_http_version 2; proxy_set_header Host $http_host; proxy_set_header Forwarded; proxy_buffering off; proxy_request_buffering off (on under /buffered/); client_max_body_size 2m
+# command: raw HTTP/1.1 request to 127.0.0.1:47382: "GET /repeat HTTP/1.1\r\nHost: 127.0.0.1:47382\r\nAccept: text/html\r\nAccept: application/json\r\nConnection: close\r\n\r\n"
+# result: HTTP/1.1 200 OK
+# command: raw HTTP/1.1 request to 127.0.0.1:47382: "GET /repeat HTTP/1.1\r\nHost: 127.0.0.1:47382\r\nX-Forwarded-For: 192.0.2.1\r\nX-Forwarded-For: 198.51.100.2\r\nConnection: close\r\n\r\n"
+# result: HTTP/1.1 200 OK
+# command: raw HTTP/1.1 request to 127.0.0.1:47382: "POST /repeat HTTP/1.1\r\nHost: 127.0.0.1:47382\r\nContent-Type: application/json\r\nContent-Type: text/plain\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
+# result: HTTP/1.1 200 OK
+# command: raw HTTP/1.1 request to 127.0.0.1:47382: "POST /repeat HTTP/1.1\r\nHost: 127.0.0.1:47382\r\nContent-Length: 2\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
+# result: HTTP/1.1 400 Bad Request
+# not forwarded to the capture server: two content-length, same value (HTTP/1.1 to nginx)
+# command: raw HTTP/1.1 request to 127.0.0.1:47382: "POST /repeat HTTP/1.1\r\nHost: 127.0.0.1:47382\r\nContent-Length: 2\r\nContent-Length: 3\r\nConnection: close\r\n\r\n{}"
+# result: HTTP/1.1 400 Bad Request
+# not forwarded to the capture server: two content-length, different values (HTTP/1.1 to nginx)
+# command: raw HTTP/1.1 request to 127.0.0.1:47382: "GET /repeat HTTP/1.1\r\nHost: 127.0.0.1:47382\r\nHost: 127.0.0.1:47382\r\nConnection: close\r\n\r\n"
+# result: HTTP/1.1 400 Bad Request
+# not forwarded to the capture server: two host, same value (HTTP/1.1 to nginx)
+# command: raw HTTP/1.1 request to 127.0.0.1:47382: "GET /repeat HTTP/1.1\r\nHost: 127.0.0.1:47382\r\nHost: other.example\r\nConnection: close\r\n\r\n"
+# result: HTTP/1.1 400 Bad Request
+# not forwarded to the capture server: two host, different values (HTTP/1.1 to nginx)
+# command: raw HTTP/1.1 request to 127.0.0.1:47382: "GET /repeat HTTP/1.1\r\nHost: 127.0.0.1:47382\r\nx_under: 1\r\nConnection: close\r\n\r\n"
+# result: HTTP/1.1 200 OK
+# command: raw HTTP/1.1 request to 127.0.0.1:47382: "GET /repeat HTTP/1.1\r\nHost: 127.0.0.1:47382\r\nX-Space:   padded value  \r\nConnection: close\r\n\r\n"
+# result: HTTP/1.1 200 OK
+# command: raw HTTP/2 request to 127.0.0.1:47382, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47382"], ["accept", "text/html"], ["accept", "application/json"]]
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47382, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47382"], ["x-forwarded-for", "192.0.2.1"], ["x-forwarded-for", "198.51.100.2"]]
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47382, literal fields without Huffman coding: [[":method", "POST"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47382"], ["content-type", "application/json"], ["content-type", "text/plain"]] and DATA "{}"
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47382, literal fields without Huffman coding: [[":method", "POST"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47382"], ["content-length", "2"], ["content-length", "2"]] and DATA "{}"
+# result: response :status 400
+# not forwarded to the capture server: two content-length, same value (HTTP/2 to nginx)
+# command: raw HTTP/2 request to 127.0.0.1:47382, literal fields without Huffman coding: [[":method", "POST"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47382"], ["content-length", "2"], ["content-length", "3"]] and DATA "{}"
+# result: response :status 400
+# not forwarded to the capture server: two content-length, different values (HTTP/2 to nginx)
+# command: raw HTTP/2 request to 127.0.0.1:47382, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47382"], ["host", "127.0.0.1:47382"]]
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47382, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47382"], ["host", "other.example"]]
+# result: response :status 400
+# not forwarded to the capture server: :authority and host, different values (HTTP/2 to nginx)
+# command: raw HTTP/2 request to 127.0.0.1:47382, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], ["host", "127.0.0.1:47382"]]
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47382, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], ["host", "127.0.0.1:47382"], ["host", "other.example"]]
+# result: response :status 400
+# not forwarded to the capture server: two host and no :authority, different values (HTTP/2 to nginx)
+# command: raw HTTP/2 request to 127.0.0.1:47382, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47382"], ["x_under", "1"]]
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47382, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47382"], ["x-space", "  padded value  "]]
+# result: response :status 200
+# connection 1
+000012040000000000 00010000000000020000000000047fffffff
+000004080000000000 7fff0000
+# request: two accept (HTTP/1.1 to nginx)
+000063010500000001 8286448562c2d651a7418b089d5c0b8170dc69d65e17008794f6781d92164fa394f640113ab81702e1fbaec3a4f04e94d7f739d0983f9089d5c0b8170dc69d65e17f3f008419085ad387497ca589d34d1f008419085ad38b1d75d0620d263d4c7441ea
+000000040100000000
+# request: two x-forwarded-for (HTTP/1.1 to nginx)
+00006f010500000003 8286448562c2d651a7418b089d5c0b8170dc69d65e17008794f6781d92164fa394f640113ab81702e1fbaec3a4f04e94d7f739d0983f9089d5c0b8170dc69d65e17f3f008bf2b4a7b3c0ec90b22d29ec870be25c0b8970ff008bf2b4a7b3c0ec90b22d29ec890bef2ed8570800b8bf
+# request: two content-type (HTTP/1.1 to nginx)
+00007b010400000005 8386448562c2d651a7418b089d5c0b8170dc69d65e17008794f6781d92164fa394f640113ab81702e1fbaec3a4f04e94d7f739d0983f9089d5c0b8170dc69d65e17f3f008a21ea496a4ad416a9933f0132008921ea496a4ac9f5597f8b1d75d0620d263d4c7441ea008921ea496a4ac9f5597f87497ca58ae819aa
+000002000100000005 7b7d
+# request: field name with underscore (HTTP/1.1 to nginx)
+000043010500000007 8286448562c2d651a7418b089d5c0b8170dc69d65e17008794f6781d92164fa394f640113ab81702e1fbaec3a4f04e94d7f739d0983f9089d5c0b8170dc69d65e17f3f
+# request: value with leading and trailing spaces (HTTP/1.1 to nginx)
+000054010500000009 8286448562c2d651a7418b089d5c0b8170dc69d65e17008794f6781d92164fa394f640113ab81702e1fbaec3a4f04e94d7f739d0983f9089d5c0b8170dc69d65e17f3f0085f2b22b190b89ac72485914ee3a2d2f
+# request: two accept (HTTP/2 to nginx)
+00006301050000000b 8286448562c2d651a7418b089d5c0b8170dc69d65e17008794f6781d92164fa394f640113ab81702e1fbaec3a4f04e94d7f739d0983f9089d5c0b8170dc69d65e17f3f008419085ad387497ca589d34d1f008419085ad38b1d75d0620d263d4c7441ea
+# request: two x-forwarded-for (HTTP/2 to nginx)
+00006f01050000000d 8286448562c2d651a7418b089d5c0b8170dc69d65e17008794f6781d92164fa394f640113ab81702e1fbaec3a4f04e94d7f739d0983f9089d5c0b8170dc69d65e17f3f008bf2b4a7b3c0ec90b22d29ec870be25c0b8970ff008bf2b4a7b3c0ec90b22d29ec890bef2ed8570800b8bf
+# request: two content-type (HTTP/2 to nginx)
+00006d01040000000f 8386448562c2d651a7418b089d5c0b8170dc69d65e17008794f6781d92164fa394f640113ab81702e1fbaec3a4f04e94d7f739d0983f9089d5c0b8170dc69d65e17f3f008921ea496a4ac9f5597f8b1d75d0620d263d4c7441ea008921ea496a4ac9f5597f87497ca58ae819aa
+00000200010000000f 7b7d
+# request: :authority and host, same value (HTTP/2 to nginx)
+000043010500000011 8286448562c2d651a7418b089d5c0b8170dc69d65e17008794f6781d92164fa394f640113ab81702e1fbaec3a4f04e94d7f739d0983f9089d5c0b8170dc69d65e17f3f
+# request: host and no :authority (HTTP/2 to nginx)
+000043010500000013 8286448562c2d651a7418b089d5c0b8170dc69d65e17008794f6781d92164fa394f640113ab81702e1fbaec3a4f04e94d7f739d0983f9089d5c0b8170dc69d65e17f3f
+# request: field name with underscore (HTTP/2 to nginx)
+000043010500000015 8286448562c2d651a7418b089d5c0b8170dc69d65e17008794f6781d92164fa394f640113ab81702e1fbaec3a4f04e94d7f739d0983f9089d5c0b8170dc69d65e17f3f
+# request: value with leading and trailing spaces (HTTP/2 to nginx)
+000057010500000017 8286448562c2d651a7418b089d5c0b8170dc69d65e17008794f6781d92164fa394f640113ab81702e1fbaec3a4f04e94d7f739d0983f9089d5c0b8170dc69d65e17f3f0085f2b22b190b8c514ac72485914ee3a2d2a8a7

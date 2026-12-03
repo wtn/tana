@@ -1,0 +1,43 @@
+# curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+# Caddy v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=
+# date: 2026-12-03
+# scenario: plain
+# proxy: caddy run --config tmp/captures/caddy/Caddyfile --adapter caddyfile
+# caddy config: admin off; auto_https off; servers protocols h1 h2c; reverse_proxy h2c://127.0.0.1:47380
+# command: curl -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http1.1 http://127.0.0.1:47383/ --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http1.1 -H 'accept: application/json' http://127.0.0.1:47383/api/rooms/1/messages?before=42 --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http1.1 -H 'content-type: application/json' --data '{"body":"hello"}' http://127.0.0.1:47383/api/rooms/1/messages --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http1.1 -H 'authorization: Bearer abc.def.ghi' -H 'cookie: session=s1; theme=dark' http://127.0.0.1:47383/api/me --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http1.1 -H 'accept: application/json' http://127.0.0.1:47383/api/rooms/1/messages?before=41
+# result: http_code 200 200 200 200 200
+# command: curl -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge http://127.0.0.1:47383/ --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'accept: application/json' http://127.0.0.1:47383/api/rooms/1/messages?before=42 --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'content-type: application/json' --data '{"body":"hello"}' http://127.0.0.1:47383/api/rooms/1/messages --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'authorization: Bearer abc.def.ghi' -H 'cookie: session=s1; theme=dark' http://127.0.0.1:47383/api/me --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'accept: application/json' http://127.0.0.1:47383/api/rooms/1/messages?before=41
+# result: http_code 200 200 200 200 200
+# command: raw HTTP/1.1 request to 127.0.0.1:47383: "GET /cable HTTP/1.1\r\nHost: 127.0.0.1:47383\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: chat\r\nOrigin: http://127.0.0.1:47383\r\n\r\n"
+# result: HTTP/1.1 502 Bad Gateway
+# not forwarded to the capture server: WebSocket upgrade GET /cable (HTTP/1.1 to caddy)
+# connection 1
+000018040000000000 000200000000000400400000000500100000000600a00000
+000004080000000000 40000000
+# request: GET / (HTTP/1.1 to caddy)
+00006f010500000001 418b089d5c0b8170dc69d65e678284867a8825b650c3cbbab87f53032a2f2a408bf2b4a7b3c0ec90b22d29ec87089d5c0b8170ff408df2b4a7b3c0ec90b22d5d8749ff839d29af408cf2b4a7b3c0ec90b22d39d09f8b089d5c0b8170dc69d65e677c870ae152f0e493d750839bd9ab
+000000040100000000
+# request: GET with accept and query (HTTP/1.1 to caddy)
+00002e010500000003 c58245966075998b0e7a50c058a4a840e62a3fc8cb29ec2c0d0b86c0c5538b1d75d0620d263d4c7441eac4c3c2c0
+# request: POST JSON (HTTP/1.1 to caddy)
+00002c010400000005 c783458f6075998b0e7a50c058a4a840e62a3f86c5c4c3c2c7c65f8b1d75d0620d263d4c7441ea5c023136c3
+000010000000000005 7b22626f6479223a2268656c6c6f227d
+000000000100000005
+# request: GET with authorization and cookie (HTTP/1.1 to caddy)
+000033010500000007 ca8245856075998a4b86c8c7c6c5cac9578dba51d85b141c645e42cabcd39b60874150831ea8101f60884ce5a4b0483b3affc7
+# request: GET with accept and query again (HTTP/1.1 to caddy)
+000022010500000009 ce8245966075998b0e7a50c058a4a840e62a3fc8cb29ec2c0d0786cbcac9cec6ccc8
+# request: GET / (HTTP/2 to caddy)
+00001301050000000b cf828486ca7c8712e052f0e493d7cfcecdccc9
+# request: GET with accept and query (HTTP/2 to caddy)
+00000b01050000000d d082c886cccbbecfc7cdc9
+# request: POST JSON (HTTP/2 to caddy)
+00000d01040000000f d083c686cec5cdcccbbecfc4c9
+00001000000000000f 7b22626f6479223a2268656c6c6f227d
+00000000010000000f
+# request: GET with authorization and cookie (HTTP/2 to caddy)
+00000e010500000011 d082c386c1c0cdcccbbecfcec2c9
+# request: GET with accept and query again (HTTP/2 to caddy)
+00000b010500000013 d082bf86c7cfcdcccbbec9
+# connection 2
+# refused: wrong client connection preface

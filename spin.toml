@@ -1,0 +1,6 @@
+[package]
+name = "tana"
+version = "0.0.0"
+
+[dependencies]
+tana-lib = { path = "lib" }
