@@ -1,0 +1,11 @@
+[Unit]
+Description=Tana application socket
+
+[Socket]
+ListenStream=/run/tana/tana.sock
+SocketUser=app
+SocketGroup=www-data
+SocketMode=0660
+
+[Install]
+WantedBy=sockets.target

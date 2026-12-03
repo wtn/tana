@@ -1,0 +1,125 @@
+# curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+# HAProxy version 3.5.0-cf7df90 2026/12/02 - https://haproxy.org/
+# date: 2026-12-03
+# scenario: repeat
+# proxy: haproxy -db -f tmp/captures/haproxy.cfg
+# haproxy config: mode http; backend with option forwarded proto host for and server app 127.0.0.1:47380 proto h2
+# command: raw HTTP/1.1 request to 127.0.0.1:47381: "GET /repeat HTTP/1.1\r\nHost: 127.0.0.1:47381\r\nAccept: text/html\r\nAccept: application/json\r\nConnection: close\r\n\r\n"
+# result: HTTP/1.1 200 OK
+# command: raw HTTP/1.1 request to 127.0.0.1:47381: "GET /repeat HTTP/1.1\r\nHost: 127.0.0.1:47381\r\nX-Forwarded-For: 192.0.2.1\r\nX-Forwarded-For: 198.51.100.2\r\nConnection: close\r\n\r\n"
+# result: HTTP/1.1 200 OK
+# command: raw HTTP/1.1 request to 127.0.0.1:47381: "POST /repeat HTTP/1.1\r\nHost: 127.0.0.1:47381\r\nContent-Type: application/json\r\nContent-Type: text/plain\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
+# result: HTTP/1.1 200 OK
+# command: raw HTTP/1.1 request to 127.0.0.1:47381: "POST /repeat HTTP/1.1\r\nHost: 127.0.0.1:47381\r\nContent-Length: 2\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
+# result: HTTP/1.1 200 OK
+# command: raw HTTP/1.1 request to 127.0.0.1:47381: "POST /repeat HTTP/1.1\r\nHost: 127.0.0.1:47381\r\nContent-Length: 2\r\nContent-Length: 3\r\nConnection: close\r\n\r\n{}"
+# result: HTTP/1.1 400 Bad request
+# not forwarded to the capture server: two content-length, different values (HTTP/1.1 to haproxy)
+# command: raw HTTP/1.1 request to 127.0.0.1:47381: "GET /repeat HTTP/1.1\r\nHost: 127.0.0.1:47381\r\nHost: 127.0.0.1:47381\r\nConnection: close\r\n\r\n"
+# result: HTTP/1.1 200 OK
+# command: raw HTTP/1.1 request to 127.0.0.1:47381: "GET /repeat HTTP/1.1\r\nHost: 127.0.0.1:47381\r\nHost: other.example\r\nConnection: close\r\n\r\n"
+# result: HTTP/1.1 400 Bad request
+# not forwarded to the capture server: two host, different values (HTTP/1.1 to haproxy)
+# command: raw HTTP/1.1 request to 127.0.0.1:47381: "GET /repeat HTTP/1.1\r\nHost: 127.0.0.1:47381\r\nx_under: 1\r\nConnection: close\r\n\r\n"
+# result: HTTP/1.1 200 OK
+# command: raw HTTP/1.1 request to 127.0.0.1:47381: "GET /repeat HTTP/1.1\r\nHost: 127.0.0.1:47381\r\nX-Space:   padded value  \r\nConnection: close\r\n\r\n"
+# result: HTTP/1.1 200 OK
+# command: raw HTTP/2 request to 127.0.0.1:47381, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47381"], ["accept", "text/html"], ["accept", "application/json"]]
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47381, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47381"], ["x-forwarded-for", "192.0.2.1"], ["x-forwarded-for", "198.51.100.2"]]
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47381, literal fields without Huffman coding: [[":method", "POST"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47381"], ["content-type", "application/json"], ["content-type", "text/plain"]] and DATA "{}"
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47381, literal fields without Huffman coding: [[":method", "POST"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47381"], ["content-length", "2"], ["content-length", "2"]] and DATA "{}"
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47381, literal fields without Huffman coding: [[":method", "POST"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47381"], ["content-length", "2"], ["content-length", "3"]] and DATA "{}"
+# result: RST_STREAM error code 1
+# not forwarded to the capture server: two content-length, different values (HTTP/2 to haproxy)
+# command: raw HTTP/2 request to 127.0.0.1:47381, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47381"], ["host", "127.0.0.1:47381"]]
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47381, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47381"], ["host", "other.example"]]
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47381, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], ["host", "127.0.0.1:47381"]]
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47381, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], ["host", "127.0.0.1:47381"], ["host", "other.example"]]
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47381, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47381"], ["x_under", "1"]]
+# result: response :status 200
+# command: raw HTTP/2 request to 127.0.0.1:47381, literal fields without Huffman coding: [[":method", "GET"], [":scheme", "http"], [":path", "/repeat"], [":authority", "127.0.0.1:47381"], ["x-space", "  padded value  "]]
+# result: response :status 200
+# connection 1
+000018040000000000 000200000000000800000001000400004000000300000064
+# request: two accept (HTTP/1.1 to haproxy)
+000074010500000001 828744072f726570656174660f3132372e302e302e313a34373338315309746578742f68746d6c53106170706c69636174696f6e2f6a736f6e0009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000000040100000000
+000004080000000000 7fff0002
+# request: two accept (HTTP/2 to haproxy)
+000074010500000003 8286410f3132372e302e302e313a343733383144072f7265706561745309746578742f68746d6c53106170706c69636174696f6e2f6a736f6e0009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000004080000000000 00000002
+# request: two x-forwarded-for (HTTP/2 to haproxy)
+000090010500000005 8286410f3132372e302e302e313a343733383144072f726570656174000f782d666f727761726465642d666f72093139322e302e322e31000f782d666f727761726465642d666f720c3139382e35312e3130302e320009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000004080000000000 00000002
+# request: two content-type (HTTP/2 to haproxy)
+000075010400000007 8386410f3132372e302e302e313a343733383144072f7265706561745f106170706c69636174696f6e2f6a736f6e5f0a746578742f706c61696e0009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000002000100000007 7b7d
+000004080000000000 00000002
+# request: two content-length, same value (HTTP/2 to haproxy)
+00005a010400000009 8386410f3132372e302e302e313a343733383144072f7265706561745c01320009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000002000100000009 7b7d
+000004080000000000 00000002
+# request: :authority and host, same value (HTTP/2 to haproxy)
+00005701050000000b 8286410f3132372e302e302e313a343733383144072f7265706561740009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000004080000000000 00000002
+# request: :authority and host, different values (HTTP/2 to haproxy)
+00005701050000000d 8286410f3132372e302e302e313a343733383144072f7265706561740009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000004080000000000 00000002
+# request: host and no :authority (HTTP/2 to haproxy)
+00005701050000000f 828644072f726570656174660f3132372e302e302e313a34373338310009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000004080000000000 00000002
+# request: two host and no :authority, different values (HTTP/2 to haproxy)
+000057010500000011 828644072f726570656174660f3132372e302e302e313a34373338310009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000004080000000000 00000002
+# request: field name with underscore (HTTP/2 to haproxy)
+000062010500000013 8286410f3132372e302e302e313a343733383144072f7265706561740007785f756e64657201310009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000004080000000000 00000002
+# request: value with leading and trailing spaces (HTTP/2 to haproxy)
+00006d010500000015 8286410f3132372e302e302e313a343733383144072f7265706561740007782d73706163650c7061646465642076616c75650009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000004080000000000 00000002
+# connection 2
+000018040000000000 000200000000000800000001000400004000000300000064
+# request: two x-forwarded-for (HTTP/1.1 to haproxy)
+000090010500000001 828744072f726570656174660f3132372e302e302e313a3437333831000f782d666f727761726465642d666f72093139322e302e322e31000f782d666f727761726465642d666f720c3139382e35312e3130302e320009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000000040100000000
+000004080000000000 7fff0002
+# connection 3
+000018040000000000 000200000000000800000001000400004000000300000064
+# request: two content-type (HTTP/1.1 to haproxy)
+000078010400000001 838744072f726570656174660f3132372e302e302e313a34373338315f106170706c69636174696f6e2f6a736f6e5f0a746578742f706c61696e5c01320009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000002000100000001 7b7d
+000000040100000000
+000004080000000000 7fff0002
+# connection 4
+000018040000000000 000200000000000800000001000400004000000300000064
+# request: two content-length, same value (HTTP/1.1 to haproxy)
+00005a010400000001 838744072f726570656174660f3132372e302e302e313a34373338315c01320009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000002000100000001 7b7d
+000000040100000000
+000004080000000000 7fff0002
+# connection 5
+000018040000000000 000200000000000800000001000400004000000300000064
+# request: two host, same value (HTTP/1.1 to haproxy)
+000057010500000001 828744072f726570656174660f3132372e302e302e313a34373338310009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000000040100000000
+000004080000000000 7fff0002
+# connection 6
+000018040000000000 000200000000000800000001000400004000000300000064
+# request: field name with underscore (HTTP/1.1 to haproxy)
+000062010500000001 828744072f726570656174660f3132372e302e302e313a34373338310007785f756e64657201310009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000000040100000000
+000004080000000000 7fff0002
+# connection 7
+000018040000000000 000200000000000800000001000400004000000300000064
+# request: value with leading and trailing spaces (HTTP/1.1 to haproxy)
+00006d010500000001 828744072f726570656174660f3132372e302e302e313a34373338310007782d73706163650c7061646465642076616c75650009666f727761726465642f70726f746f3d687474703b686f73743d223132372e302e302e313a3437333831223b666f723d3132372e302e302e31
+000000040100000000
+000004080000000000 7fff0002

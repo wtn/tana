@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tana WebSocket capture</title>
+</head>
+<body>
+<h1>Tana WebSocket capture</h1>
+<p id="status">running</p>
+<script>
+// The capture server accepts the WebSocket and sends no frame, so the
+// page sends its messages at open and closes after a pause. The page
+// asks for no subprotocol: Chrome fails a WebSocket whose answer selects
+// none of the subprotocols it offered.
+const socket = new WebSocket("ws://" + location.host + "/cable");
+socket.binaryType = "arraybuffer";
+socket.onopen = () => {
+  socket.send("café au lait");
+  socket.send(new Uint8Array([0, 255, 254]).buffer);
+  socket.send("x".repeat(200000));
+  socket.send("");
+  setTimeout(() => socket.close(1000, "done"), 500);
+  document.getElementById("status").textContent = "sent";
+};
+socket.onclose = (event) => {
+  document.getElementById("status").textContent = "closed " + event.code;
+};
+</script>
+</body>
+</html>

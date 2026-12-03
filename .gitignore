@@ -1,0 +1,7 @@
+/.bundle/
+/build/
+/doc/
+/pkg/
+/tmp/
+/Gemfile.lock
+/spin.lock

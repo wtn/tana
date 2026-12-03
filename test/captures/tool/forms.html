@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tana forms capture</title>
+</head>
+<body>
+<h1>Tana forms capture</h1>
+<p id="status">running</p>
+<script>if (window.top !== window) document.getElementById("status").textContent = "response frame";</script>
+<ol id="log"></ol>
+
+<form id="get" action="/browser/form-get" method="get" target="frame-get">
+  <input name="q" value="café au lait">
+  <input name="tags[]" value="a&amp;b">
+  <input name="pct" value="100%">
+  <textarea name="lines">one
+two</textarea>
+</form>
+<form id="urlencoded" action="/browser/form-urlencoded" method="post" target="frame-urlencoded">
+  <input name="q" value="café au lait">
+  <input name="tags[]" value="a&amp;b">
+  <input name="pct" value="100%">
+  <textarea name="lines">one
+two</textarea>
+</form>
+<form id="multipart" action="/browser/form-multipart" method="post" enctype="multipart/form-data" target="frame-multipart">
+  <input name="title" value="café au lait">
+  <input name="na&quot;me" value="quote in the field name">
+  <textarea name="lines">one
+two</textarea>
+  <input type="file" name="upload" id="upload">
+  <input type="file" name="empty">
+</form>
+<iframe name="frame-get" hidden></iframe>
+<iframe name="frame-urlencoded" hidden></iframe>
+<iframe name="frame-multipart" hidden></iframe>
+
+<script>
+const log = (text) => {
+  const item = document.createElement("li");
+  item.textContent = text;
+  document.getElementById("log").append(item);
+};
+const step = async (label, action) => {
+  try {
+    await action();
+    log(label + ": sent");
+  } catch (error) {
+    log(label + ": " + error);
+  }
+};
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const pairs = [["q", "café au lait"], ["tags[]", "a&b"], ["pct", "100%"]];
+const fileName = 'résumé "final" \\ x.txt';
+const makeFile = () => new File(["file data\n"], fileName, { type: "text/plain" });
+
+// The server answers each request with this page, so a frame that
+// shows a response does not run the requests again.
+if (window.top === window) (async () => {
+  document.cookie = "plain=1; path=/";
+  document.cookie = 'quoted="a b"; path=/';
+  document.cookie = "utf8=café; path=/";
+  document.cookie = "eq=a=b==; path=/";
+  document.cookie = "nameless-value; path=/";
+  document.cookie = "empty=; path=/";
+
+  await step("form GET", async () => { document.getElementById("get").submit(); await pause(300); });
+  await step("form POST urlencoded", async () => { document.getElementById("urlencoded").submit(); await pause(300); });
+  await step("form POST multipart", async () => {
+    const transfer = new DataTransfer();
+    transfer.items.add(makeFile());
+    document.getElementById("upload").files = transfer.files;
+    document.getElementById("multipart").submit();
+    await pause(300);
+  });
+  await step("fetch GET with a lone percent sign", () => fetch("/browser/fetch-get?q=100%&x=café au lait&y=%zz"));
+  await step("fetch POST String", () => fetch("/browser/fetch-string", { method: "POST", body: "hello" }));
+  await step("fetch POST URLSearchParams", () => fetch("/browser/fetch-urlencoded", { method: "POST", body: new URLSearchParams(pairs) }));
+  await step("fetch POST FormData", () => {
+    const form = new FormData();
+    form.append("title", "café au lait");
+    form.append("upload", makeFile());
+    return fetch("/browser/fetch-multipart", { method: "POST", body: form });
+  });
+  await step("fetch POST JSON", () => fetch("/browser/fetch-json", { method: "POST", headers: { "content-type": "application/json" }, body: '{"a":1}' }));
+  await step("fetch POST Blob", () => fetch("/browser/fetch-blob", { method: "POST", body: new Blob(["blob"], { type: "Text/Plain; Charset=UTF-8" }) }));
+  await step("fetch with a Range header", () => fetch("/browser/fetch-range", { headers: { range: "bytes=0-99" } }));
+  await step("XMLHttpRequest", () => new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", "/browser/xhr-string");
+    request.onload = resolve;
+    request.onerror = reject;
+    request.send("hello");
+  }));
+  await step("video element", async () => {
+    const video = document.createElement("video");
+    video.preload = "auto";
+    video.src = "/browser/video.mp4";
+    document.body.append(video);
+    await pause(500);
+  });
+  await step("image element", async () => {
+    const image = new Image();
+    image.src = "/browser/image.png";
+    await pause(300);
+  });
+  document.getElementById("status").textContent = "done";
+})();
+</script>
+</body>
+</html>

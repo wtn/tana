@@ -1,0 +1,14 @@
+# curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+# date: 2026-12-03
+# scenario: parallel
+# the capture server delays each response by 0.5 s in this scenario
+# command: curl --parallel -s -o /dev/null --max-time 30 --http2-prior-knowledge http://127.0.0.1:47380/parallel/1 http://127.0.0.1:47380/parallel/2 http://127.0.0.1:47380/parallel/3 http://127.0.0.1:47380/parallel/4
+# result: curl exit status 0
+# connection 1
+000012040000000000 000300000064000400a00000000200000000
+000004080000000000 3e7f0001
+000028010500000001 8286418b089d5c0b8170dc69d65e07048862b1d83a282d0c077a8825b650c3cbbab87f53032a2f2a
+00000f010500000003 8286c0048862b1d83a282d0c0bbfbe
+00000f010500000005 8286c0048862b1d83a282d0c33bfbe
+00000f010500000007 8286c0048862b1d83a282d0c35bfbe
+000000040100000000

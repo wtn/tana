@@ -1,0 +1,32 @@
+# curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+# date: 2026-12-03
+# scenario: forms
+# command: curl -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -G --data-urlencode 'q=café au lait' --data-urlencode 'tags[]=a&b' --data-urlencode pct=100% http://127.0.0.1:47380/curl/get --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge 'http://127.0.0.1:47380/curl/typed?q=100%&x=café&y=%zz' --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge --data-urlencode 'q=café au lait' --data-urlencode 'tags[]=a&b' --data-urlencode pct=100% http://127.0.0.1:47380/curl/urlencoded --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -F 'title=café au lait' -F 'upload=@"tmp/captures/résumé \"final\" \ x.txt";type=text/plain' http://127.0.0.1:47380/curl/multipart --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -d hello http://127.0.0.1:47380/curl/string --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -b 'sid=31d4d96e; theme="dark"' http://127.0.0.1:47380/curl/cookie --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -r 0-99 http://127.0.0.1:47380/curl/range --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -r -500 http://127.0.0.1:47380/curl/range-suffix --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -r 0-0,-1 http://127.0.0.1:47380/curl/range-two --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -C 100 http://127.0.0.1:47380/curl/range-resume
+# result: http_code 200 200 200 200 200 200 200 200 200 200, curl exit status 56: curl: (56) HTTP server doesn't seem to support byte ranges. Cannot resume.
+# connection 1
+000012040000000000 000300000064000400a00000000200000000
+000004080000000000 3e7f0001
+# request: GET with --data-urlencode
+00004a010500000001 8286418b089d5c0b8170dc69d65e0704aa6096d94313153fe768083955232a8dfff63b7fdd03327e123991ffbffe403544e47f1591300400544dff7a8825b650c3cbbab87f53032a2f2a
+000000040100000000
+# request: GET with a lone percent sign in the URL
+000024010500000003 8286c0049d6096d94309f55964ff3b4010015f8f301072ffff1ffff77e3d40afbf7fbfbe
+# request: POST with --data-urlencode
+000032010400000005 8386c0048c6096d94316d9416a21e42c9fbfbe0f0d0234335f981d75d0620d263d4c795bc78f0b4a7b295adb282d443c8593
+00002b000100000005 713d6361662543332541392b61752b6c61697426746167735b5d3d6125323662267063743d313030253235
+# request: POST with -F
+000054010400000007 8386c1048b6096d94314db424d58ec4fc0bf0f0d033334335fbaa6da126ac7625894f652b48348fed48cf6d520ecf502cb2cb2cb2cb2cb2cb2cb2cb2cb2cb2cb2cb33863197217f25774604faf5937c795e9767f
+000157000100000007 2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d334662616549655866374d457479794954624a3866510d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d227469746c65220d0a0d0a636166c3a9206175206c6169740d0a2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d334662616549655866374d457479794954624a3866510d0a436f6e74656e742d446973706f736974696f6e3a20666f726d2d646174613b206e616d653d2275706c6f6164223b2066696c656e616d653d2272c3a973756dc3a92025323266696e616c253232205c20782e747874220d0a436f6e74656e742d547970653a20746578742f706c61696e0d0a0d0a66696c6520646174610a0d0a2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d334662616549655866374d457479794954624a3866512d2d0d0a
+# request: POST with -d
+000015010400000009 8386c204896096d943084d86aa6fc1c00f0d0135bf
+000005000100000009 68656c6c6f
+# request: GET with -b
+00002601050000000b 8286c204896096d9430439fa98bfc1c0609441a48190c8d48fb85fb51339692c1fcc83b3aff3
+# request: GET with -r 0-99
+00001901050000000d 8286c304886096d943160ea98b72888fd24a8800b3efffc3c2
+# request: GET with -r -500
+00001d01050000000f 8286c4048d6096d943160ea98ab22d96537972878fd24a88166c00c4c3
+# request: GET with -r 0-0,-1
+00001d010500000011 8286c5048b6096d943160ea98ab27c1f72898fd24a8800b03e960fc5c4
+# request: GET with -C 100
+00001d010500000013 8286c6048d6096d943160ea98ab58545b49772878fd24a8802002dc6c5
