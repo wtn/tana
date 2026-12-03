@@ -1,0 +1,26 @@
+# curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0
+# date: 2026-12-03
+# scenario: resize
+# command: curl -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge http://127.0.0.1:47380/ --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'accept: application/json' http://127.0.0.1:47380/api/rooms/1/messages?before=42 --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'content-type: application/json' --data '{"body":"hello"}' http://127.0.0.1:47380/api/rooms/1/messages --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'authorization: Bearer abc.def.ghi' -H 'cookie: session=s1; theme=dark' http://127.0.0.1:47380/api/me --next -sS -o /dev/null -w '%{http_code} ' --max-time 30 --http2-prior-knowledge -H 'accept: application/json' http://127.0.0.1:47380/api/rooms/1/messages?before=41
+# result: http_code 200 200 200 200 200
+# connection 1
+000012040000000000 000300000064000400a00000000200000000
+000004080000000000 3e7f0001
+# request: GET /
+00001f010500000001 8286418b089d5c0b8170dc69d65e07847a8825b650c3cbbab87f53032a2f2a
+# sent SETTINGS header_table_size 0
+# sent SETTINGS header_table_size 4096
+000000040100000000
+000000040100000000
+# ack header_table_size 0
+000000040100000000
+# ack header_table_size 4096
+# request: GET with accept and query
+000042010500000003 203fe11f8286418b089d5c0b8170dc69d65e0704966075998b0e7a50c058a4a840e62a3fc8cb29ec2c0d0b7a8825b650c3cbbab87f538b1d75d0620d263d4c7441ea
+# request: POST JSON
+00002c010400000005 8386c0048f6075998b0e7a50c058a4a840e62a3fbf53032a2f2a5f8b1d75d0620d263d4c7441ea0f0d023136
+000010000100000005 7b22626f6479223a2268656c6c6f227d
+# request: GET with authorization and cookie
+00002e010500000007 8286c204856075998a4bc1bf1f088dba51d85b141c645e42cabcd39b60904150831ea8101fb51339692c120ecebf
+# request: GET with accept and query again
+00001d010500000009 8286c304966075998b0e7a50c058a4a840e62a3fc8cb29ec2c0d07c2c1

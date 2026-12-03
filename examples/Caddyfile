@@ -1,0 +1,28 @@
+# Caddy in front of Tana on a UNIX socket, with a cleartext HTTP/2 (h2c)
+# upstream. Caddy sends X-Forwarded-For and no Forwarded field. Caddy
+# 2.11.9 does not relay a WebSocket to an h2c upstream, so the
+# WebSocket path goes to Tana over HTTP/1.1, on the same socket
+# (tana serve --h1-websocket, --h1 --h2c, or --reactor).
+# test/integration/test_server_proxies.rb runs this file with the site
+# address and the socket path replaced.
+
+{
+	servers {
+		protocols h1 h2c
+	}
+}
+
+http://127.0.0.1:8080 {
+	# The WebSocket path of the app, over HTTP/1.1.
+	handle /cable {
+		reverse_proxy unix//run/tana/tana.sock
+	}
+	handle {
+		# Over TCP: reverse_proxy 127.0.0.1:9292 {
+		reverse_proxy unix//run/tana/tana.sock {
+			transport http {
+				versions h2c
+			}
+		}
+	}
+}

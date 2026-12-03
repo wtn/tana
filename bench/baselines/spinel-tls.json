@@ -1,0 +1,80 @@
+{
+  "metadata": {
+    "kind": "tmp/throughput",
+    "ruby": "ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [arm64-darwin27]",
+    "transport": "tcp",
+    "protocol": "HTTP/2",
+    "tls": true,
+    "mode": "threaded",
+    "workers": 1,
+    "threads": 32,
+    "db_pool": null,
+    "runs": 6,
+    "warmup": 1.0,
+    "seconds": 3.0,
+    "idle_rss_mb": 14.9,
+    "idle_footprint_mb": 8.7
+  },
+  "handshakes": {
+    "count": 200,
+    "errors": 0,
+    "per_second": 1552.1442872173552,
+    "p50_ms": 0.604,
+    "p99_ms": 1.372
+  },
+  "fresh_connections": {
+    "count": 200,
+    "errors": 0,
+    "per_second": 1552.1442872173552,
+    "p50_ms": 0.604,
+    "p99_ms": 1.372
+  },
+  "results": [
+    {
+      "path": "/small",
+      "h2_mode": "multi",
+      "concurrency": 16,
+      "requests": 1675748,
+      "errors": 0,
+      "rps": 94865.9,
+      "rps_runs": [
+        95326.4,
+        85879.3,
+        87671.5,
+        95307.9,
+        94423.9,
+        97127.9
+      ],
+      "rps_cv": 5.02,
+      "p50_ms": 0.163,
+      "p99_ms": 0.324,
+      "objects_per_req": null,
+      "cpu_us_per_req": 9.5,
+      "rss_mb": 28.6,
+      "footprint_mb": 22.0
+    },
+    {
+      "path": "/small",
+      "h2_mode": "single",
+      "concurrency": 16,
+      "requests": 2310661,
+      "errors": 0,
+      "rps": 128534.1,
+      "rps_runs": [
+        127545.8,
+        126525.3,
+        128445.4,
+        129034.2,
+        128622.8,
+        128716.8
+      ],
+      "rps_cv": 0.73,
+      "p50_ms": 0.121,
+      "p99_ms": 0.198,
+      "objects_per_req": null,
+      "cpu_us_per_req": 6.9,
+      "rss_mb": 36.3,
+      "footprint_mb": 28.8
+    }
+  ]
+}

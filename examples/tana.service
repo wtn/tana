@@ -1,0 +1,34 @@
+# A systemd unit for `tana serve`. Tana reports READY=1, WATCHDOG=1 and
+# STOPPING=1 with the notify protocol. This unit was not run on Linux.
+
+[Unit]
+Description=Tana app server
+Requires=tana.socket
+After=tana.socket
+After=network.target
+
+[Service]
+Type=notify
+NotifyAccess=all
+User=app
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+UMask=0077
+WorkingDirectory=/srv/app
+RuntimeDirectory=tana
+# Room for max_connections (4,096), files and the sockets of the app.
+LimitNOFILE=16384
+# For examples/nginx.conf with a proxy that sets Forwarded.
+ExecStart=/usr/local/bin/bundle exec tana serve config.ru --health-path /up \
+  --h1-websocket --trust-proxy unix --proxy-header forwarded --proxy-scheme \
+  --control-unix /run/tana/control.sock
+WatchdogSec=30
+# SIGTERM starts the drain: GOAWAY, then the open requests end.
+KillSignal=SIGTERM
+TimeoutStopSec=60
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
