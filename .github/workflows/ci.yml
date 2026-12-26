@@ -1,0 +1,178 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tags:
+    name: Discover CRuby tags
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 5
+    outputs:
+      releases: ${{ steps.discover.outputs.releases }}
+    steps:
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: "4.0"
+      - id: discover
+        shell: ruby {0}
+        run: |
+          require "json"
+          refs = `git ls-remote --refs --tags https://github.com/ruby/ruby.git 'refs/tags/v*'`
+          abort "Could not list ruby/ruby tags" unless $?.success?
+          versions = refs.scan(%r{refs/tags/v(\d+)\.(\d+)\.(\d+)$}).map { |parts| parts.map(&:to_i) }
+          releases = versions.group_by { |major, minor, _| [major, minor] }.values.map(&:max).max(2)
+          abort "Expected two CRuby releases" unless releases.size == 2
+
+          File.open(ENV.fetch("GITHUB_OUTPUT"), "a") do |file|
+            file.puts "releases=#{releases.map { |parts| parts.join(".") }.to_json}"
+          end
+
+  ruby:
+    name: CRuby ${{ matrix.ruby }} / ${{ matrix.os }}
+    needs: tags
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ${{ fromJSON(needs.tags.outputs.releases) }}
+        os: [Ubuntu, OpenBSD]
+    runs-on: ${{ matrix.os == 'Ubuntu' && 'ubuntu-26.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: ruby/ruby
+          ref: refs/tags/v${{ matrix.ruby }}
+          path: tmp/ruby
+          persist-credentials: false
+      - run: echo "CRuby ${{ matrix.ruby }} at $(git -C tmp/ruby rev-parse HEAD)"
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        if: matrix.os == 'Ubuntu'
+        with:
+          ruby-version: "4.0"
+      - name: Install CRuby build dependencies
+        if: matrix.os == 'Ubuntu'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf bison build-essential libffi-dev libgmp-dev libssl-dev libyaml-dev zlib1g-dev
+      - name: Build CRuby, lint and run unit tests on Ubuntu ARM64
+        if: matrix.os == 'Ubuntu'
+        run: &test-ruby |
+          set -eu
+          prefix="$PWD/tmp/runtime"
+          if [ "$(uname -s)" = OpenBSD ]; then
+            export AUTOCONF_VERSION=2.72
+            make=gmake
+            ulimit -n 1024
+            set -- --disable-yjit --with-opt-dir=/usr/local
+          else
+            make=make
+            set -- --enable-yjit
+          fi
+          (
+            cd tmp/ruby
+            ./autogen.sh
+            ./configure --prefix="$prefix" --disable-install-doc "$@" debugflags=-g0
+            "$make" -j4
+            "$make" install
+          )
+          export PATH="$prefix/bin:$PATH"
+          ruby -v
+          for profile in default latest; do
+            export TANA_TEST_GEMS="$profile" BUNDLE_GEMFILE="$PWD/tmp/$profile.gemfile"
+            echo 'eval_gemfile "../Gemfile"' > "$BUNDLE_GEMFILE"
+            if [ "$profile" = latest ]; then
+              export BUNDLE_WITH=io_event
+            else
+              unset BUNDLE_WITH
+            fi
+            bundle install
+            bundle exec ruby -rrack -rjson -rstringio -rprism -e '
+              puts "Rack #{Rack.release}, JSON #{JSON::VERSION}, StringIO #{StringIO::VERSION}, Prism #{Prism::VERSION}"
+              if ENV.fetch("TANA_TEST_GEMS") == "latest"
+                require "io/event"
+                puts "io-event #{IO::Event::VERSION}"
+              else
+                abort "unexpected io-event dependency" if Gem.loaded_specs.key?("io-event")
+              end
+            '
+            bundle exec rake test
+            bundle exec rake lint test:cli test:fuzz
+            K=1 bundle exec rake test:isolated
+          done
+      - name: Build CRuby, lint and run unit tests on OpenBSD x86-64
+        if: matrix.os == 'OpenBSD'
+        uses: vmactions/openbsd-vm@f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3
+        with:
+          release: "8.0"
+          arch: x86_64
+          copyback: false
+          prepare: &prepare-openbsd |
+            set -eu
+            test "$(uname -sm)" = "OpenBSD amd64"
+            pkg_add ruby%4.0 autoconf%2.72 bash bison curl git gmake gmp libffi libyaml xz
+            ln -sf /usr/local/bin/ruby40 /usr/local/bin/ruby
+            git config --global --add safe.directory '*'
+          run: *test-ruby
+
+  spinel:
+    name: Spinel master / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [Ubuntu, OpenBSD]
+    runs-on: ${{ matrix.os == 'Ubuntu' && 'ubuntu-26.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: matz/spinel
+          ref: master
+          path: tmp/compiler
+          persist-credentials: false
+      - run: echo "Spinel master at $(git -C tmp/compiler rev-parse HEAD)"
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        if: matrix.os == 'Ubuntu'
+        with:
+          ruby-version: "4.0"
+      - name: Compare compiled drivers with CRuby on Ubuntu ARM64
+        if: matrix.os == 'Ubuntu'
+        run: &test-spinel |
+          set -eu
+          make=make
+          if [ "$(uname -s)" = OpenBSD ]; then
+            ulimit -n 1024
+            make=gmake
+          fi
+          "$make" -C tmp/compiler deps
+          "$make" -C tmp/compiler -j4
+          SPINEL="$PWD/tmp/compiler/bin/spinel" ruby test/spinel/report.rb
+      - name: Compare compiled drivers with CRuby on OpenBSD x86-64
+        if: matrix.os == 'OpenBSD'
+        uses: vmactions/openbsd-vm@f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3
+        with:
+          release: "8.0"
+          arch: x86_64
+          copyback: false
+          prepare: *prepare-openbsd
+          run: *test-spinel
